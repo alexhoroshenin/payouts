@@ -1,0 +1,34 @@
+[tool.ruff]
+target-version = 'py314'
+line-length = 120  # it must be consistent with tool.ruff.lint.pycodestyle.max-line-length
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle - checks code style against PEP8 convention
+    "F",       # Pyflakes - checks code for errors
+    "B",       # flake8-bugbear - checks code for design problems
+    "TID",     # flake8-tidy-imports - makes imports tidier
+    "Q",       # flake8-quotes - checks quotes
+    "SIM",     # flake8-simplify - checks code for simplify
+    "ICN",     # flake8-import-conventions - checks imports
+    "ISC",     # flake8-implicit-str-concat - checks for implicit string concatenation
+    "TCH",     # flake8-type-checking - lets to know which imports to move in or out of type-checking blocks
+    "UP",      # pyupgrade - upgrades code to newer Python versions
+    "I",       # isort - sorts imports
+    "YTT",     # flake8-2020 - check for wrong usage of sys.version
+    "C90",     # mccabe - checks code complexity
+    "C4",      # flake8-comprehensions - checks comprehensions
+    "PIE",     # flake8-pie - additional lints
+    "RSE",     # flake8-raise - improves raises
+]
+
+exclude = ["**/migrations/**/*"]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 120  # it must be consistent with tool.ruff.line-length
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"  # it must be consistent with tool.ruff.format.quote-style
+
+[tool.ruff.format]
+quote-style = "single"  # it must be consistent with tool.ruff.lint.flake8-quotes.inline-quotes

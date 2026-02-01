@@ -1,0 +1,67 @@
+version: '3.8'
+
+x-environment: &environment
+  - POSTGRES_USER: payouts
+  - POSTGRES_PASSWORD: payouts
+  - POSTGRES_DB: payouts_db
+  - DATABASE_URL: postgres://payouts:payouts@db:5432/payouts_db
+  - MQ_URL: redis://redis:6379/0
+  - SECRET_KEY: k*e(3)kn7pniy=h4z%bp%x+p_szdknxk9djjj*773hsn
+  - DEBUG: True
+  - ADMIN_ENABLED: True
+  - ALLOWED_HOSTS: "127.0.0.1,localhost"
+
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      <<: *environment
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payouts -d payouts_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      <<: *environment
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4 --log-level info"
+
+  celery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      <<: *environment
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A celery_app worker -l info -Q payouts_default_queue
+
+volumes:
+  postgres_data:
